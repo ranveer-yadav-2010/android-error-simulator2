@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Android Critical System Error</title>
+<style>
+body {
+    margin:0;
+    padding:0;
+    background: #000;
+    color: #ff3c3c;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height:100vh;
+    overflow:auto;
+    text-align:center;
+    transition: transform 0.05s ease;
+}
+h1 { font-size:2.5em; animation: blink 0.5s infinite; }
+p { font-size:1.2em; animation: blink 0.5s infinite; margin:1px; }
+#okBtn {
+    margin-top: 20px;
+    padding: 15px 30px;
+    font-size:1.2em;
+    background:#ff3c3c;
+    border:none;
+    color:#fff;
+    cursor:pointer;
+}
+@keyframes blink {
+    0%, 50%, 100% { opacity: 1; }
+    25%, 75% { opacity: 0; }
+}
+</style>
+</head>
+<body>
+<h1>⚠️ Android Critical System Error ⚠️</h1>
+<p>System Instability Detected</p>
+<button id="okBtn">OK</button>
+<p id="timer"></p>
+<div id="spamContainer"></div>
+
+<script>
+const okBtn = document.getElementById('okBtn');
+const timerText = document.getElementById('timer');
+const spamContainer = document.getElementById('spamContainer');
+
+function glitchEffectHeavy() {
+    document.body.style.background = `rgb(${Math.floor(Math.random()*256)},${Math.floor(Math.random()*256)},0)`;
+    document.body.style.color = `rgb(${Math.floor(Math.random()*256)},0,0)`;
+    const x = Math.random()*30-15;
+    const y = Math.random()*30-15;
+    const scale = 1 + (Math.random()*0.15);
+    document.body.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+}
+
+// Heavy spam with batches for performance
+function spamMessagesHeavy(total=50000, batch=500) {
+    let i = 0;
+    function addBatch() {
+        const fragment = document.createDocumentFragment();
+        for(let j=0; j<batch && i<total; j++, i++){
+            let p = document.createElement('p');
+            p.innerText = `CRITICAL ERROR ${i+1}`;
+            p.style.color = Math.random()>0.5?'red':'yellow';
+            fragment.appendChild(p);
+        }
+        spamContainer.appendChild(fragment);
+        window.scrollTo(0, document.body.scrollHeight);
+        if(i < total) setTimeout(addBatch, 10); // batch next 500 messages
+    }
+    addBatch();
+}
+
+okBtn.addEventListener('click', ()=> {
+    let time = 50; // fake freeze seconds
+    okBtn.disabled = true;
+    timerText.innerText = `SYSTEM FREEZE INITIATED... ${time} SECONDS REMAINING`;
+
+    spamMessagesHeavy(); // spawn 50k messages in batches
+
+    const hangInterval = setInterval(()=>{
+        time--;
+        timerText.innerText = `SYSTEM FREEZE... ${time} SECONDS REMAINING`;
+        glitchEffectHeavy();
+        if(time <= 0){
+            clearInterval(hangInterval);
+            timerText.innerText = "✅ SYSTEM RECOVERY SUCCESSFUL";
+            okBtn.disabled = false;
+            document.body.style.transform = `translate(0,0) scale(1)`;
+        }
+    }, 100);
+});
+</script>
+</body>
+</html>
